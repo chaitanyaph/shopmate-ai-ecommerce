@@ -1,0 +1,25 @@
+<div class="flex h-full flex-col items-center justify-center px-4 py-10 text-center">
+  <div class="animate-fade-in mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-3xl shadow-lg shadow-brand-500/30">
+    ✨
+  </div>
+
+  <h1 class="animate-slide-up text-2xl font-bold text-zinc-900 sm:text-3xl dark:text-white">
+    How can I help you shop today?
+  </h1>
+  <p class="animate-slide-up mt-2 max-w-md text-sm text-zinc-500 sm:text-base dark:text-zinc-400">
+    Tell me what you're looking for and I'll help you find the right products.
+  </p>
+
+  <div class="mt-8 grid w-full max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
+    @for (suggestion of suggestions; track suggestion.text) {
+      <button
+        type="button"
+        (click)="select(suggestion)"
+        class="group flex items-center gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-left text-sm font-medium text-zinc-700 shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-brand-700"
+      >
+        <span class="text-lg transition-transform group-hover:scale-110">{{ suggestion.emoji }}</span>
+        <span>{{ suggestion.text }}</span>
+      </button>
+    }
+  </div>
+</div>

@@ -1,0 +1,97 @@
+@if (detail.selected(); as product) {
+  <div class="fixed inset-0 z-[90] flex items-end justify-center bg-zinc-900/50 backdrop-blur-sm animate-fade-in sm:items-center sm:p-4" (click)="close()">
+    <div
+      class="animate-slide-up w-full max-w-lg overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl dark:bg-zinc-900"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="relative flex h-56 items-center justify-center overflow-hidden bg-gradient-to-br sm:h-64" [ngClass]="gradient()">
+        @if (product.imageUrl && !imageFailed()) {
+          <img
+            [src]="product.imageUrl"
+            [alt]="product.name"
+            (error)="imageFailed.set(true)"
+            class="h-full w-full object-cover"
+          />
+        } @else {
+          <span class="text-7xl drop-shadow-sm">{{ icon() }}</span>
+        }
+        <button
+          type="button"
+          (click)="close()"
+          aria-label="Close"
+          class="absolute right-3 top-3 rounded-full bg-white/90 p-1.5 text-zinc-700 shadow-sm hover:bg-white"
+        >
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="max-h-[50vh] overflow-y-auto p-5 sm:p-6">
+        @if (product.category) {
+          <p class="mb-1 text-xs font-medium uppercase tracking-wide text-brand-600 dark:text-brand-400">{{ product.category }}</p>
+        }
+        <h2 class="text-xl font-bold text-zinc-900 dark:text-white">{{ product.name }}</h2>
+
+        @if (product.rating) {
+          <div class="mt-1.5 flex items-center gap-1 text-sm font-medium text-amber-500">
+            <span>★</span><span>{{ product.rating }}</span>
+          </div>
+        }
+
+        <div class="mt-3 flex items-baseline gap-2">
+          <span class="text-2xl font-bold text-zinc-900 dark:text-white">{{ product.price | currency:'INR':'symbol':'1.0-0' }}</span>
+          @if (product.originalPrice && product.originalPrice > product.price) {
+            <span class="text-sm text-zinc-400 line-through">{{ product.originalPrice | currency:'INR':'symbol':'1.0-0' }}</span>
+          }
+        </div>
+
+        @if (product.description) {
+          <p class="mt-4 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">{{ product.description }}</p>
+        }
+
+        <dl class="mt-4 grid grid-cols-2 gap-3 text-sm">
+          @if (product.brand) {
+            <div class="rounded-lg bg-zinc-50 p-2.5 dark:bg-zinc-800">
+              <dt class="text-xs text-zinc-400">Brand</dt>
+              <dd class="font-medium text-zinc-800 dark:text-zinc-100">{{ product.brand }}</dd>
+            </div>
+          }
+          @if (product.category) {
+            <div class="rounded-lg bg-zinc-50 p-2.5 dark:bg-zinc-800">
+              <dt class="text-xs text-zinc-400">Category</dt>
+              <dd class="font-medium text-zinc-800 dark:text-zinc-100">{{ product.category }}</dd>
+            </div>
+          }
+          <div class="rounded-lg bg-zinc-50 p-2.5 dark:bg-zinc-800">
+            <dt class="text-xs text-zinc-400">Availability</dt>
+            <dd class="font-medium" [class.text-emerald-600]="product.quantity !== 0" [class.text-rose-600]="product.quantity === 0">
+              {{ product.quantity === 0 ? 'Out of stock' : 'In stock' }}
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="flex gap-3 border-t border-zinc-100 p-4 dark:border-zinc-800">
+        <button
+          type="button"
+          (click)="close()"
+          class="flex-1 rounded-xl border border-zinc-200 px-4 py-2.5 text-sm font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+        >
+          Close
+        </button>
+        <button
+          type="button"
+          (click)="addToCart()"
+          [disabled]="product.quantity === 0 || adding()"
+          class="flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+          [class.bg-emerald-600]="added()"
+          [class.bg-brand-600]="!added()"
+          [class.hover:bg-brand-700]="!added()"
+        >
+          {{ added() ? 'Added to cart ✓' : adding() ? 'Adding...' : 'Add to Cart' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

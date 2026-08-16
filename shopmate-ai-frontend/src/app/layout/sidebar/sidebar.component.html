@@ -1,0 +1,189 @@
+<aside
+  class="fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col border-r border-zinc-200 bg-zinc-50/95 backdrop-blur transition-transform duration-300 ease-out md:static md:z-auto md:translate-x-0 md:backdrop-blur-none dark:border-zinc-800 dark:bg-zinc-950"
+  [class.translate-x-0]="uiState.sidebarOpen()"
+>
+  <div class="flex items-center justify-between px-4 pt-4">
+    <div class="flex items-center gap-2">
+      <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 text-base shadow-sm shadow-brand-500/30">
+        ✨
+      </span>
+      <span class="text-base font-bold tracking-tight text-zinc-900 dark:text-white">ShopMate AI</span>
+    </div>
+    <button
+      type="button"
+      (click)="uiState.closeSidebar()"
+      aria-label="Close sidebar"
+      class="rounded-md p-1.5 text-zinc-500 hover:bg-zinc-200/60 md:hidden dark:text-zinc-400 dark:hover:bg-zinc-800"
+    >
+      <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+  </div>
+
+  <div class="px-4 pt-4">
+    <button
+      type="button"
+      (click)="startNewChat()"
+      class="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 px-3 py-2.5 text-sm font-semibold text-white shadow-sm shadow-brand-500/25 transition-transform hover:scale-[1.01] active:scale-[0.99]"
+    >
+      <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+      </svg>
+      New Chat
+    </button>
+  </div>
+
+  <nav class="flex items-center gap-1 px-4 pt-3">
+    <a
+      routerLink="/"
+      routerLinkActive="bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300"
+      [routerLinkActiveOptions]="{ exact: true }"
+      (click)="uiState.closeSidebar()"
+      class="flex-1 rounded-lg px-2.5 py-1.5 text-center text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-200/60 dark:text-zinc-300 dark:hover:bg-zinc-800"
+    >
+      Chat
+    </a>
+    <a
+      routerLink="/products"
+      routerLinkActive="bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300"
+      (click)="uiState.closeSidebar()"
+      class="flex-1 rounded-lg px-2.5 py-1.5 text-center text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-200/60 dark:text-zinc-300 dark:hover:bg-zinc-800"
+    >
+      Products
+    </a>
+    <a
+      routerLink="/orders"
+      routerLinkActive="bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300"
+      (click)="uiState.closeSidebar()"
+      class="flex-1 rounded-lg px-2.5 py-1.5 text-center text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-200/60 dark:text-zinc-300 dark:hover:bg-zinc-800"
+    >
+      Orders
+    </a>
+  </nav>
+
+  <div class="px-4 pt-4">
+    <div class="relative">
+      <svg class="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M18 10.5a7.5 7.5 0 11-15 0 7.5 7.5 0 0115 0z" />
+      </svg>
+      <input
+        type="text"
+        [ngModel]="searchTerm()"
+        (ngModelChange)="searchTerm.set($event)"
+        placeholder="Search conversations"
+        class="w-full rounded-lg border border-zinc-200 bg-white py-2 pl-8 pr-3 text-xs text-zinc-700 placeholder:text-zinc-400 focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:focus:ring-brand-950"
+      />
+    </div>
+  </div>
+
+  <div class="mt-3 flex-1 space-y-4 overflow-y-auto px-3 pb-3">
+    @for (group of groups(); track group.label) {
+      <div>
+        <p class="px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-zinc-400 dark:text-zinc-500">
+          {{ group.label }}
+        </p>
+        <div class="space-y-0.5">
+          @for (conversation of group.items; track conversation.id) {
+            <div
+              (click)="selectConversation(conversation.id)"
+              class="group flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-sm transition-colors"
+              [class.bg-zinc-200/70]="conversation.id === conversationService.activeId()"
+              [class.dark:bg-zinc-800]="conversation.id === conversationService.activeId()"
+              [class.text-zinc-900]="conversation.id === conversationService.activeId()"
+              [class.dark:text-white]="conversation.id === conversationService.activeId()"
+              [class.text-zinc-600]="conversation.id !== conversationService.activeId()"
+              [class.dark:text-zinc-400]="conversation.id !== conversationService.activeId()"
+              [class.hover:bg-zinc-200/40]="conversation.id !== conversationService.activeId()"
+              [class.dark:hover:bg-zinc-800/60]="conversation.id !== conversationService.activeId()"
+            >
+              <span class="truncate flex-1">{{ conversation.title }}</span>
+              <button
+                type="button"
+                (click)="deleteConversation($event, conversation.id)"
+                aria-label="Delete conversation"
+                class="hidden rounded-md p-1 text-zinc-400 hover:bg-zinc-300/60 hover:text-rose-600 group-hover:block dark:hover:bg-zinc-700"
+              >
+                <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    } @empty {
+      <p class="px-2 pt-6 text-center text-xs text-zinc-400 dark:text-zinc-500">
+        No conversations yet — start one above.
+      </p>
+    }
+  </div>
+
+  <div class="relative border-t border-zinc-200 p-3 dark:border-zinc-800">
+    @if (profileMenuOpen()) {
+      <div class="absolute bottom-full left-3 right-3 mb-2 animate-slide-up rounded-xl border border-zinc-200 bg-white p-3 shadow-lg dark:border-zinc-800 dark:bg-zinc-900">
+        <p class="truncate px-2.5 pb-0.5 text-sm font-semibold text-zinc-800 dark:text-zinc-100">{{ authService.currentUser()?.name }}</p>
+        <p class="mb-3 truncate px-2.5 text-xs text-zinc-400">{{ authService.currentUser()?.email }}</p>
+
+        <button
+          type="button"
+          (click)="themeService.toggle()"
+          class="mb-1 flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-sm text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800"
+        >
+          <span>Dark mode</span>
+          <span
+            class="relative h-5 w-9 rounded-full transition-colors"
+            [class.bg-brand-600]="themeService.theme() === 'dark'"
+            [class.bg-zinc-300]="themeService.theme() !== 'dark'"
+          >
+            <span
+              class="absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform"
+              [class.translate-x-4]="themeService.theme() === 'dark'"
+              [class.translate-x-0.5]="themeService.theme() !== 'dark'"
+            ></span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          (click)="clearConversations()"
+          class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800"
+        >
+          Clear conversations
+        </button>
+
+        <button
+          type="button"
+          (click)="logout()"
+          class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950"
+        >
+          Log out
+        </button>
+      </div>
+    }
+
+    <button
+      type="button"
+      (click)="toggleProfileMenu()"
+      class="flex w-full items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-left hover:bg-zinc-200/50 dark:hover:bg-zinc-800/60"
+    >
+      <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-400 to-brand-600 text-xs font-bold text-white">
+        {{ initials() }}
+      </span>
+      <span class="flex-1 overflow-hidden">
+        <span class="block truncate text-sm font-medium text-zinc-800 dark:text-zinc-100">{{ authService.currentUser()?.name }}</span>
+        <span class="block truncate text-xs text-zinc-400">{{ authService.currentUser()?.email }}</span>
+      </span>
+      <svg class="h-4 w-4 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
+      </svg>
+    </button>
+  </div>
+</aside>
+
+@if (uiState.sidebarOpen()) {
+  <div
+    class="fixed inset-0 z-30 bg-zinc-900/40 backdrop-blur-sm md:hidden"
+    (click)="uiState.closeSidebar()"
+  ></div>
+}

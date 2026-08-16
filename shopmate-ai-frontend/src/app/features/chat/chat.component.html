@@ -1,0 +1,17 @@
+<div class="flex h-full flex-col">
+  @if (messages().length === 0) {
+    <div class="flex-1 overflow-y-auto">
+      <app-welcome-screen (suggestionSelected)="onSuggestion($event)" />
+    </div>
+  } @else {
+    <div #scrollContainer class="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
+      <div class="mx-auto flex max-w-3xl flex-col gap-5">
+        @for (message of messages(); track message.id) {
+          <app-chat-message [message]="message" (retry)="retryMessage(message)" />
+        }
+      </div>
+    </div>
+  }
+
+  <app-chat-composer [disabled]="sending()" (send)="onSend($event)" />
+</div>

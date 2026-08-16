@@ -1,0 +1,103 @@
+<div class="flex h-full flex-col">
+  <div class="flex-1 overflow-y-auto px-1">
+    @if (cartService.loading() && cartService.items().length === 0) {
+      <div class="space-y-3 p-4">
+        @for (i of [1, 2, 3]; track i) {
+          <app-list-row-skeleton />
+        }
+      </div>
+    } @else if (cartService.items().length === 0) {
+      <app-empty-state icon="🛒" title="Your cart is empty" subtitle="Add a few products and they'll show up here.">
+        <button
+          type="button"
+          (click)="goToProducts()"
+          class="mt-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+        >
+          Browse Products
+        </button>
+      </app-empty-state>
+    } @else {
+      <ul class="space-y-3 p-4">
+        @for (item of cartService.items(); track item.id) {
+          <li class="flex items-center gap-3 rounded-xl border border-zinc-200 p-3 dark:border-zinc-800">
+            <span
+              class="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-2xl"
+              [class]="gradientFor(item.productId)"
+            >
+              {{ iconFor(undefined, item.productName) }}
+            </span>
+
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-50">{{ item.productName }}</p>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ item.price | currency:'INR':'symbol':'1.0-0' }} each</p>
+            </div>
+
+            <div class="flex items-center gap-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700">
+              <button
+                type="button"
+                (click)="decrement(item)"
+                [disabled]="pendingProductId() === item.productId"
+                aria-label="Decrease quantity"
+                class="flex h-7 w-7 items-center justify-center rounded-md text-zinc-600 hover:bg-zinc-100 disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-zinc-800"
+              >
+                −
+              </button>
+              <span class="w-5 text-center text-sm font-medium text-zinc-800 dark:text-zinc-100">{{ item.quantity }}</span>
+              <button
+                type="button"
+                (click)="increment(item)"
+                [disabled]="pendingProductId() === item.productId"
+                aria-label="Increase quantity"
+                class="flex h-7 w-7 items-center justify-center rounded-md text-zinc-600 hover:bg-zinc-100 disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-zinc-800"
+              >
+                +
+              </button>
+            </div>
+
+            <div class="flex w-20 flex-col items-end gap-1">
+              <span class="text-sm font-semibold text-zinc-900 dark:text-white">{{ item.price * item.quantity | currency:'INR':'symbol':'1.0-0' }}</span>
+              <button
+                type="button"
+                (click)="remove(item)"
+                [disabled]="pendingProductId() === item.productId"
+                aria-label="Remove item"
+                class="text-xs font-medium text-zinc-400 hover:text-rose-600 disabled:opacity-40"
+              >
+                Remove
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+
+  @if (cartService.items().length > 0) {
+    <div class="border-t border-zinc-200 p-4 dark:border-zinc-800">
+      <div class="mb-1 flex items-center justify-between text-sm text-zinc-500 dark:text-zinc-400">
+        <span>Subtotal</span>
+        <span>{{ cartService.subtotal() | currency:'INR':'symbol':'1.0-0' }}</span>
+      </div>
+      <div class="mb-4 flex items-center justify-between text-base font-bold text-zinc-900 dark:text-white">
+        <span>Total</span>
+        <span>{{ cartService.subtotal() | currency:'INR':'symbol':'1.0-0' }}</span>
+      </div>
+      <button
+        type="button"
+        (click)="checkout()"
+        [disabled]="placing()"
+        class="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 px-4 py-3 text-sm font-semibold text-white shadow-sm shadow-brand-500/25 transition-transform hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        @if (placing()) {
+          <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+          </svg>
+          Placing order...
+        } @else {
+          Proceed to Checkout
+        }
+      </button>
+    </div>
+  }
+</div>

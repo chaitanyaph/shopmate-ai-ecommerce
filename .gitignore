@@ -1,0 +1,12 @@
+# Eclipse/STS workspace metadata (local IDE state, not project source)
+.metadata/
+
+# Claude Code local tool config (session-specific, hardcoded local paths)
+.claude/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
